@@ -16,6 +16,7 @@
 
 include registers.asm
 include data.asm            ; RPM table is now included in data section file
+include dataDynamic.asm
 include ramLocations.asm
 include mpy16.asm
 include reset.asm

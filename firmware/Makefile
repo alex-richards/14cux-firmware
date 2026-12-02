@@ -62,6 +62,7 @@ all:
 R%: $(IMAGE)
 	@echo " "
 
+
 data.asm:
 ifeq ($(filter $(MAKECMDGOALS),$(DATA_MODULES)),)
 	@echo "Error, unknown tune: $(MAKECMDGOALS)"
@@ -70,13 +71,22 @@ else
 	ln -sf data_$(filter $(MAKECMDGOALS),$(DATA_MODULES)).asm $@
 endif
 
+
+PATCH_SUPPRESS_OVERRUN_FUEL_CUT=0
+OBSOLETE_CODE=1
+
+dataDynamic.asm:
+	$(file >  $@,PATCH_SUPPRESS_OVERRUN_FUEL_CUT=$(PATCH_SUPPRESS_OVERRUN_FUEL_CUT))
+	$(file >> $@,OBSOLETE_CODE=$(OBSOLETE_CODE))
+
+
 $(IMAGE): cleandata $(IMAGE_UNFIXED) $(FINALIZE)
 	$(FINALIZE) -d $(IMAGE_UNFIXED) $(IMAGE)
 
 $(IMAGE_UNFIXED): $(SREC) $(SREC2BIN)
 	$(SREC2BIN) -o 0xC000 $(SREC) $(IMAGE_UNFIXED)
 
-$(SREC): data.asm $(ASM_MODULES)
+$(SREC): data.asm dataDynamic.asm $(ASM_MODULES)
 	$(CRASM) -o $(SREC) -l crasm_main.asm
 
 $(FINALIZE): $(FINALIZE_SRC)
@@ -86,7 +96,7 @@ $(SREC2BIN): $(SREC2BIN_SRC)
 	make -C ../utils/srec
 
 cleandata:
-	rm -f data.asm
+	rm -f data.asm dataDynamic.asm
 
 clean:
 	rm -f $(SREC) $(IMAGE) $(IMAGE_UNFIXED) $(FINALIZE) data.asm

@@ -4033,10 +4033,16 @@ ENDC
                 staa        $00DC               ; store it
                 bra         .LEC4D              ; branch
 ;----------------------------------------
+
+IF PATCH_SUPPRESS_OVERRUN_FUEL_CUT              ; skip overrun fuel cut on tps fault
+.LEBFD          ldaa        tpFaultSlowdown     ; $2077; non-zero = TPS fallback active
+                bne         .LEBDF              ; skip overrun fuel-cut arming
+                ldab        $008B               ; load bits value
+ELSE
 .LEBFD          ldab        $008B               ; load bits value
+ENDC
                 lsrb                            ; shift X008B.0 into carry (road speed > 4)
                 bcc         .LEBDF              ; branch back if road speed < 4 KPH
-
                 ldaa        #$FF                ; <-- road speed > 4 KPH
                 ldab        $0087               ; load bits value
                 orab        #$80                ; set X0087.7 (this bit forces open loop)
